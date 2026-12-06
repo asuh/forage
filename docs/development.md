@@ -46,7 +46,6 @@ forage/
 |-- index.php               # WordPress fallback template
 |-- style.css               # Theme metadata and WordPress stylesheet
 |-- screenshot.png          # WordPress theme screenshot
-|-- template-custom.php     # Example custom page-template registration
 |-- theme.json              # WordPress settings with CSS-owned fields synced at build time
 |-- vite.config.js          # Development server and production build
 |-- composer.json           # PHP dependencies and autoloading
@@ -226,16 +225,28 @@ Deployment also determines performance: verify page-cache behavior, compression,
 
 ## Custom Page Templates
 
-The root `template-custom.php` file registers the example page template with WordPress. Its rendered Blade view lives at `resources/views/template-custom.blade.php`.
+A Blade view at the top level of `resources/views` becomes a page template when it starts with a `Template Name` header:
 
-Use the same marker-and-view pairing for conventional custom templates:
+```blade
+{{--
+    Template Name: Custom Template
+--}}
 
-```text
-template-example.php
-resources/views/template-example.blade.php
+@extends('base')
 ```
 
-The root PHP file owns the `Template Name` header. The Blade resolver maps the selected PHP template name to its view.
+Keep the header on its own line, as shown. `wp i18n make-pot` only extracts template names from lines that start with whitespace or comment characters, not from `{{--`. Forage translates the name with the theme's text domain, as WordPress does for PHP templates.
+
+WordPress lists it as `template-custom.php`, the view's name with `.php` in place of `.blade.php`, and the Blade resolver maps that name back to the view. Add a `Template Post Type` line to offer the template for other post types:
+
+```blade
+{{--
+    Template Name: Landing Page
+    Template Post Type: post, page
+--}}
+```
+
+When both themes have a view with the same name, the child's header wins. A child view without a header keeps the parent's template name. A root PHP file containing only a `Template Name` header still works and takes precedence over a Blade header with the same name.
 
 ## Browser Targets
 

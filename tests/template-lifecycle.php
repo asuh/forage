@@ -159,6 +159,82 @@ $html = capture(function () use ($root) {
 });
 check($html === 'Plugin template', 'Later template overrides must not receive premature Blade output.');
 
+$stylesheetDirectory = $root . '/child-theme';
+$locale = 'en_US';
+class WP_Theme
+{
+    public function __construct(private string $stylesheet) {}
+    public function get_stylesheet(): string { return $this->stylesheet; }
+}
+function get_stylesheet(): string { return 'forage-child'; }
+function get_stylesheet_directory(): string { return $GLOBALS['stylesheetDirectory']; }
+function wp_get_theme(): object { return new class { public function get(string $header): string { return 'forage-child'; } }; }
+function translate(string $text, string $domain): string
+{
+    $translations = [
+        'forage-child' => ['Child Version' => 'Kindversion'],
+        'forage' => ['Landing' => 'Landung'],
+    ];
+
+    return 'de_DE' === $GLOBALS['locale'] ? ($translations[$domain][$text] ?? $text) : $text;
+}
+function sanitize_key(string $key): string { return preg_replace('/[^a-z0-9_\-]/', '', strtolower($key)); }
+$filesystem->ensureDirectoryExists($root . '/child-theme/resources/views');
+$filesystem->put($root . '/views/template-landing.blade.php', "{{--\n    Template Name: Landing\n--}}\n<main>Landing</main>");
+$filesystem->put($root . '/views/template-article.blade.php', "{{--\n    Template Name: Article Layout\n    Template Post Type: Post, page\n--}}\n<main>Article</main>");
+$filesystem->put($root . '/views/template-shadowed.blade.php', '{{-- Template Name: Parent Version --}}');
+$filesystem->put($root . '/views/template-restyled.blade.php', '{{-- Template Name: Restyled --}}');
+$filesystem->put($root . '/child-theme/resources/views/template-shadowed.blade.php', '{{-- Template Name: Child Version --}}');
+$filesystem->put($root . '/child-theme/resources/views/template-restyled.blade.php', '<main>Child markup without a header</main>');
+$resolver = new Forage\Blade\Resolver();
+check(
+    $resolver->templates(['legacy.php' => 'Legacy'], new WP_Theme('forage-child'), null, 'page') == [
+        'legacy.php' => 'Legacy',
+        'template-landing.php' => 'Landing',
+        'template-article.php' => 'Article Layout',
+        'template-shadowed.php' => 'Child Version',
+        'template-restyled.php' => 'Restyled',
+    ],
+    'Blade views with a Template Name header must be listed, with child headers taking precedence and headerless child views keeping the parent name.'
+);
+$locale = 'de_DE';
+$german = $resolver->templates([], null, null, 'page');
+check(
+    'Landung' === $german['template-landing.php'] && 'Kindversion' === $german['template-shadowed.php'],
+    'Template names must be translated on each lookup with the text domain of the theme that owns the header.'
+);
+$locale = 'en_US';
+check(
+    $resolver->templates([], null, null, 'post') === ['template-article.php' => 'Article Layout'],
+    'Template Post Type must limit a Blade template to the listed post types.'
+);
+check(
+    $resolver->templates(['template-landing.php' => 'Root Marker'], null, null, 'page')['template-landing.php'] === 'Root Marker',
+    'A root PHP template marker must keep its registered name.'
+);
+check(
+    $resolver->templates(['other.php' => 'Other'], new WP_Theme('twentytwentyfive'), null, 'page') === ['other.php' => 'Other'],
+    'Templates for a theme other than the active one must be left alone.'
+);
+
+$filesystem->ensureDirectoryExists($root . '/views/template-folder.blade.php');
+check(
+    ! array_key_exists('template-folder.php', (new Forage\Blade\Resolver())->templates([], null, null, 'page')),
+    'Directories named like Blade views must not be read as page templates.'
+);
+check(
+    ! empty($hooks['theme_templates'][1]),
+    'Blade templates must be added before default-priority theme_templates filters run.'
+);
+
+$stylesheetDirectory = $root . '/missing';
+$locale = 'de_DE';
+check(
+    (new Forage\Blade\Resolver())->templates([], null, null, 'page')['template-landing.php'] === 'Landung',
+    'Without child views, Forage template names must use the forage text domain.'
+);
+$locale = 'en_US';
+
 $viewsPath = FORAGE_PATH . '/resources/views';
 check(
     (new Forage\Blade\Resolver())->relocate(['single-post.php', 'single.php', 'template-custom.php']) === [

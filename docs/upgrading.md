@@ -6,6 +6,12 @@ Forage's classes now register hooks with PHP attributes such as `#[Action('init'
 
 Hook names, priorities, and argument counts are unchanged, so existing `remove_action()` and `remove_filter()` calls keep working.
 
+## Page Templates From Blade Headers
+
+The root `template-custom.php` marker is gone. Its `Template Name` header now sits at the top of `resources/views/template-custom.blade.php`, and Forage lists top-level Blade views with that header as page templates. The stored template name stays `template-custom.php`, so pages already assigned to it keep their template.
+
+Existing root PHP markers continue to work. To move one, add its header to the matching Blade view and delete the PHP file.
+
 ## Child Theme Views
 
 Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.

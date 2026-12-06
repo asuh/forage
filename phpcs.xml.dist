@@ -6,7 +6,6 @@
     <file>inc</file>
     <file>functions.php</file>
     <file>index.php</file>
-    <file>template-custom.php</file>
 
     <exclude-pattern>vendor/*</exclude-pattern>
     <exclude-pattern>node_modules/*</exclude-pattern>

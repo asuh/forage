@@ -51,7 +51,6 @@ themes/your-theme-name/
 ├── resources/            # Assets and Blade views
 ├── screenshot.png        # WordPress theme screenshot
 ├── style.css             # WordPress theme metadata
-├── template-custom.php   # Example custom-template registration
 ├── theme.json            # WordPress settings with CSS design values synced at build time
 └── vite.config.js        # Vite configuration
 ```

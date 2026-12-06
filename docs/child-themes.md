@@ -38,14 +38,15 @@ Root hierarchy templates in the child theme, such as `index.php` or `single.php`
 
 ### Custom Page Templates
 
-Use the same marker-and-view pairing as Forage, in the child theme:
+Add a `Template Name` header to a top-level view in the child theme, such as `resources/views/template-landing.blade.php`:
 
-```text
-template-landing.php
-resources/views/template-landing.blade.php
+```blade
+{{--
+    Template Name: Landing
+--}}
 ```
 
-The root PHP file holds only the `Template Name` header. See [Custom Page Templates](development.md#custom-page-templates).
+A child view with the same name as one of Forage's templates replaces it. Without a header of its own, it keeps Forage's template name. See [Custom Page Templates](development.md#custom-page-templates).
 
 ### More View Directories
 
