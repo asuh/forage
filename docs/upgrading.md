@@ -1,5 +1,11 @@
 # Upgrading Forage
 
+## Child Theme Views
+
+Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.
+
+Code that reads `views.path` still gets Forage's directory. Use `views.paths` for the initial lookup list, which `forage_templating_provider_init` callbacks can still extend, and the `forage_view_paths` filter to change it. See [Child Themes](child-themes.md).
+
 ## Script Translations Are Opt-In
 
 `forage()->assets()->enqueue()` no longer registers translations for every script, so `wp-i18n` is no longer added implicitly. Scripts that need `forage` translations must pass `'translations' => true`. Scripts that only use the `wp.i18n` API can list `wp-i18n` in `deps` instead.

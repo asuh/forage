@@ -16,6 +16,8 @@ class Provider
 {
     private ?Factory $factory = null;
 
+    private ?FileViewFinder $finder = null;
+
     public function __construct()
     {
         add_filter('comments_template', [$this, 'filterCommentsTemplate']);
@@ -43,11 +45,16 @@ class Provider
 
     public function templateExists(string $template): bool
     {
-        // Convert the dot notation (e.g., 'partials.comments') to a file path
-        $templatePath = forage()->config()->get('views.path') . '/' . str_replace('.', '/', $template) . '.blade.php';
+        try {
+            return str_ends_with($this->finder()->find($template), '.blade.php');
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
+    }
 
-        // Check if the file exists
-        return file_exists($templatePath);
+    private function finder(): FileViewFinder
+    {
+        return $this->finder ??= new FileViewFinder(forage()->filesystem(), forage()->config()->get('views.paths'));
     }
 
     private function init(): void
@@ -58,7 +65,7 @@ class Provider
 
         $compiler = new BladeCompiler(forage()->filesystem(), forage()->config()->get('cache.path'));
         $resolver = new EngineResolver();
-        $finder = new FileViewFinder(forage()->filesystem(), [forage()->config()->get('views.path')]);
+        $finder = $this->finder();
         $dispatcher = new Dispatcher();
         $directives = new Directives();
 
@@ -75,6 +82,7 @@ class Provider
         );
 
         do_action('forage_templating_provider_init', $compiler, $finder);
+        $finder->flush();
     }
 
     public function filterCommentsTemplate($file)

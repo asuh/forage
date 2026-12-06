@@ -5,11 +5,17 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 $root = sys_get_temp_dir() . '/forage-config-' . bin2hex(random_bytes(8));
 mkdir($root . '/.vite', 0777, true);
 $hotFile = $root . '/.vite/hot';
+mkdir($root . '/child/resources/views', 0777, true);
+mkdir($root . '/bare-child');
 register_shutdown_function(static function () use ($root, $hotFile) {
     if (file_exists($hotFile)) {
         unlink($hotFile);
     }
     rmdir($root . '/.vite');
+    rmdir($root . '/child/resources/views');
+    rmdir($root . '/child/resources');
+    rmdir($root . '/child');
+    rmdir($root . '/bare-child');
     rmdir($root);
 });
 define('FORAGE_PATH', $root);
@@ -24,6 +30,14 @@ function wp_upload_dir(): array { return ['basedir' => '/uploads']; }
 function wp_parse_url($url) { return parse_url($url); }
 function untrailingslashit($url): string { return rtrim($url, '/'); }
 function esc_url_raw($url): string { return $url; }
+$stylesheetDirectory = $root;
+$viewFilter = null;
+function get_template_directory(): string { return FORAGE_PATH; }
+function get_stylesheet_directory(): string { return $GLOBALS['stylesheetDirectory']; }
+function apply_filters(string $hook, mixed $value): mixed
+{
+    return 'forage_view_paths' === $hook && $GLOBALS['viewFilter'] ? ($GLOBALS['viewFilter'])($value) : $value;
+}
 function wp_remote_get(...$args): never { throw new RuntimeException('HMR must not probe the server.'); }
 function check($condition, $message): void
 {
@@ -54,4 +68,15 @@ define('FORAGE_HMR_HOST', 'https://dev.example.test:5173/');
 check(config()->get('hmr.uri') === 'https://dev.example.test:5173', 'Explicit hosts must override the published origin.');
 unlink($hotFile);
 check(! config()->get('hmr.active'), 'Explicit hosts must still require a running server status file.');
-echo "HMR configuration regression checks passed.\n";
+
+$parentViews = $root . '/resources/views';
+check(config()->get('views.paths') === [$parentViews], 'Without a child theme, views must come from Forage only.');
+$stylesheetDirectory = $root . '/bare-child';
+check(config()->get('views.paths') === [$parentViews], 'A child theme without views must not add a lookup path.');
+$stylesheetDirectory = $root . '/child';
+check(config()->get('views.paths') === [$root . '/child/resources/views', $parentViews], 'Child theme views must take priority over Forage views.');
+check(config()->get('views.path') === $parentViews, 'The parent view path must remain available.');
+$viewFilter = fn (array $paths) => [...$paths, '/plugin/views', $parentViews, false];
+check(config()->get('views.paths') === [$root . '/child/resources/views', $parentViews, '/plugin/views'], 'Filtered view paths must stay ordered, unique, and strings.');
+
+echo "Configuration regression checks passed.\n";

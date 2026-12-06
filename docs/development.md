@@ -289,5 +289,6 @@ Imported npm dependencies do not need to be added to `vite.config.js`. Update Vi
 Forage exposes a small set of WordPress hooks for project-specific behavior:
 
 * `forage_templating_provider_init`: receives the Blade compiler and view finder on first use, before the first view is created
+* `forage_view_paths`: filters the Blade view directories in lookup order; see [Child Themes](child-themes.md#more-view-directories)
 * `forage_assets_module_preload`: filters production module preload entries
 * `forage_cf7_assets_required`: overrides automatic Contact Form 7 asset detection

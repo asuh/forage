@@ -42,6 +42,7 @@ class Config
             ],
             'views' => [
                 'path' => FORAGE_PATH . '/resources/views',
+                'paths' => $this->viewPaths(),
             ],
         ];
     }
@@ -82,6 +83,20 @@ class Config
         $data = require $path;
 
         return is_array($data) ? $data : [];
+    }
+
+    private function viewPaths(): array
+    {
+        $paths = [FORAGE_PATH . '/resources/views'];
+        $child = get_stylesheet_directory();
+
+        if (get_template_directory() !== $child && is_dir($child . '/resources/views')) {
+            array_unshift($paths, $child . '/resources/views');
+        }
+
+        $paths = apply_filters('forage_view_paths', $paths);
+
+        return array_values(array_unique(array_filter((array) $paths, 'is_string')));
     }
 
     private function resolveHmr(): array

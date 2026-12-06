@@ -17,8 +17,21 @@ register_shutdown_function(static fn () => $filesystem->deleteDirectory($root));
 $filesystem->put($root . '/views/page.blade.php', "Hello {{ \$name }} @uppercase('ready') @include('extensions::badge')");
 $filesystem->put($root . '/extensions/badge.blade.php', '<strong>Nested view</strong>');
 $filesystem->put($root . '/views/forms/search.blade.php', '<form>Search</form>');
+$filesystem->ensureDirectoryExists($root . '/views/partials');
+$filesystem->ensureDirectoryExists($root . '/child/partials');
+$filesystem->put($root . '/views/layout.blade.php', "<main>@yield('content')</main>@include('partials.footer')");
+$filesystem->put($root . '/views/partials/greeting.blade.php', 'Parent greeting');
+$filesystem->put($root . '/views/partials/footer.blade.php', '<footer>Parent footer</footer>');
+$filesystem->put($root . '/child/partials/greeting.blade.php', 'Child greeting');
+$filesystem->ensureDirectoryExists($root . '/child/forms');
+$filesystem->put($root . '/child/forms/search.blade.php', '<form>Child search</form>');
+$filesystem->put($root . '/child/partials/stray.php', '<?php echo "Not Blade";');
+$filesystem->ensureDirectoryExists($root . '/hooked/partials');
+$filesystem->put($root . '/hooked/partials/footer.blade.php', '<footer>Hooked footer</footer>');
+$filesystem->put($root . '/child/child-page.blade.php', "@extends('layout')@section('content')@include('partials.greeting')@endsection");
 $filesystem->put($root . '/image.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
 
+define('FORAGE_PATH', $root);
 $initializations = 0;
 $imageReads = 0;
 $assetOrigin = 'https://example.test/dist';
@@ -31,10 +44,11 @@ function forage(): object
         public function config(): object
         {
             return new class {
-                public function get(string $key): string
+                public function get(string $key): string|array
                 {
                     return match ($key) {
                         'views.path' => $GLOBALS['root'] . '/views',
+                        'views.paths' => [$GLOBALS['root'] . '/child', $GLOBALS['root'] . '/views'],
                         'cache.path' => $GLOBALS['root'] . '/cache',
                         default => throw new RuntimeException('Unexpected configuration key.'),
                     };
@@ -68,6 +82,7 @@ function do_action(string $hook, ...$args): void
     [$compiler, $finder] = $args;
     $compiler->directive('uppercase', fn ($exp) => "<?php echo strtoupper({$exp}); ?>");
     $finder->addNamespace('extensions', $GLOBALS['root'] . '/extensions');
+    $finder->prependLocation($GLOBALS['root'] . '/hooked');
 }
 function wp_getimagesize(string $path): array|false
 {
@@ -75,6 +90,8 @@ function wp_getimagesize(string $path): array|false
     return getimagesize($path);
 }
 function wp_get_image_mime(string $path): string|false { return getimagesize($path)['mime'] ?? false; }
+function get_post(): object { return (object) ['ID' => 1]; }
+function comments_open(): bool { return true; }
 function esc_attr(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_html(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
 function esc_url(string $value): string { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
@@ -93,14 +110,22 @@ function imageAttributes(array $attrs = []): DOMElement
 
 $provider = new Provider();
 check($initializations === 0 && ! is_dir($root . '/cache'), 'Construction must not initialize or compile Blade.');
-check($provider->templateExists('page'), 'Template discovery must still work before initialization.');
+check($provider->templateExists('page') && $provider->templateExists('partials.footer'), 'Template discovery must still work before initialization.');
 check($provider->filterCommentsTemplate('/fallback.php') === '/fallback.php', 'Missing views must preserve fallback behavior.');
 check($initializations === 0, 'Discovery and missing-template fallbacks must not initialize Blade.');
 $html = $provider->generate('page', ['name' => '<Reader>']);
 check(str_contains($html, 'Hello &lt;Reader&gt; READY <strong>Nested view</strong>'), 'First render must support escaping, custom directives, and nested views.');
 check($initializations === 1, 'First render must initialize Blade exactly once.');
 check($provider->generate($root . '/views/page.blade.php', ['name' => 'Path']) === 'Hello Path READY <strong>Nested view</strong>', 'Absolute template paths must render.');
-check(($filters['get_search_form'])('fallback') === '<form>Search</form>', 'Registered search filters must use the same factory.');
+check(($filters['get_search_form'])('fallback') === '<form>Child search</form>', 'Registered search filters must use the same factory and prefer child views.');
+check($provider->templateExists('child-page') && $provider->templateExists('partials.greeting'), 'Template discovery must include child theme views.');
+check($provider->generate('child-page') === '<main>Child greeting</main><footer>Hooked footer</footer>', 'Child views must override parent views, fall back to parent layouts, and honor locations added at initialization after earlier lookups.');
+check($provider->generate('partials.greeting') === 'Child greeting', 'Named views must resolve to the child theme first.');
+check(! $provider->templateExists('partials.stray'), 'Only Blade files can satisfy a template check.');
+$filesystem->put($root . '/child/partials/comments.blade.php', '<section>Child comments</section>');
+ob_start();
+$commentsFile = $provider->filterCommentsTemplate('/fallback.php');
+check(ob_get_clean() === '<section>Child comments</section>' && $commentsFile === $root . '/index.php', 'A child-only comments view must replace the WordPress template.');
 check($initializations === 1, 'Subsequent renders must reuse the initialized factory.');
 
 $image = imageAttributes();

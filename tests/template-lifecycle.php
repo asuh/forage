@@ -17,6 +17,8 @@ BLADE);
 $filesystem->put($root . '/views/partials/content.blade.php', '<p>Page content</p>');
 $filesystem->put($root . '/views/partials/comments.blade.php', '<section>Comments</section>');
 $filesystem->put($root . '/views/custom.blade.php', '<main>Custom template</main>');
+$filesystem->ensureDirectoryExists($root . '/child');
+$filesystem->put($root . '/child/child.blade.php', "<main>@include('partials.content')</main>");
 $filesystem->put($root . '/override.php', '<?php echo "Plugin template";');
 
 $hooks = [];
@@ -31,10 +33,11 @@ function forage(): object
         public function config(): object
         {
             return new class {
-                public function get(string $key): string
+                public function get(string $key): string|array
                 {
                     return match ($key) {
-                        'views.path' => $GLOBALS['root'] . '/views',
+                        'views.path' => $GLOBALS['viewsPath'] ?? $GLOBALS['root'] . '/views',
+                        'views.paths' => [$GLOBALS['root'] . '/child', $GLOBALS['root'] . '/views'],
                         'cache.path' => $GLOBALS['root'] . '/cache',
                         default => throw new RuntimeException('Unexpected configuration key.'),
                     };
@@ -142,6 +145,9 @@ check($initializations === 1, 'Repeated rendering must reuse the lazy Blade fact
 $bridge = apply_filters('template_include', $root . '/views/custom.blade.php');
 check($templating->generate('partials.content') === '<p>Page content</p>', 'Direct view rendering must remain available.');
 check(capture(static function () use ($bridge) { include $bridge; }) === '<main>Custom template</main>', 'Direct view rendering must not replace the selected page template.');
+
+$bridge = apply_filters('template_include', $root . '/child/child.blade.php');
+check(capture(static function () use ($bridge) { include $bridge; }) === '<main><p>Page content</p></main>', 'A child theme page template must render with parent partials.');
 check(apply_filters('template_include', '') === '', 'An empty template must remain empty.');
 check(apply_filters('template_include', '/plugin-template.php') === '/plugin-template.php', 'Non-Blade templates must keep native template selection.');
 
@@ -152,5 +158,15 @@ $html = capture(function () use ($root) {
     include $template;
 });
 check($html === 'Plugin template', 'Later template overrides must not receive premature Blade output.');
+
+$viewsPath = FORAGE_PATH . '/resources/views';
+check(
+    (new Forage\Blade\Resolver())->relocate(['single-post.php', 'single.php', 'template-custom.php']) === [
+        'resources/views/single-post.blade.php',
+        'resources/views/single.blade.php',
+        'resources/views/template-custom.blade.php',
+    ],
+    'Relocated templates must stay theme-relative so locate_template() checks the child theme before Forage.'
+);
 
 echo "Template lifecycle regression checks passed.\n";

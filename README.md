@@ -14,6 +14,7 @@ Forage is a classic WordPress starter theme adapted from [Vilare](https://github
 * CSS-driven generation of native WordPress `theme.json` presets
 * Built-in WordPress output cleanup and performance-oriented asset loading
 * [IndieWeb](https://indieweb.org/), [Microformats2](https://microformats.org/wiki/microformats2), and [Schema.org](https://schema.org/) support
+* [Child theme](docs/child-themes.md) support for overriding Blade views by name
 
 > [!NOTE]
 >
@@ -103,6 +104,7 @@ Forage intentionally stops with an `npm run build` message when HMR is inactive 
 ## Documentation
 
 * [Development and asset workflow](docs/development.md)
+* [Child themes](docs/child-themes.md)
 * [Editor styles, design tokens, and theme.json](docs/editor.md)
 * [Prettify and Contact Form 7](docs/integrations.md)
 * [Upgrade notes and breaking changes](docs/upgrading.md)
