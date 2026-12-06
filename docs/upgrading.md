@@ -16,6 +16,10 @@ Existing root PHP markers continue to work. To move one, add its header to the m
 
 WordPress enables block templates for every theme with a `theme.json`, which let editors create templates from the post editor's Template panel. Forage renders Blade views, so those templates never took effect. Forage now removes `block-templates` support and the editor no longer offers to create them. Any templates created earlier remain in the database as `wp_template` posts, unused; delete them with WP-CLI if needed.
 
+## Wide And Full Alignments
+
+Blocks aligned wide or full in the editor now extend past the content column on the published page too. `styles.css` adds the alignment rules and sets `overflow-x: clip` on `body`, which also hides any other content wider than the page; give such content its own `overflow-x: auto`.
+
 ## Child Theme Views
 
 Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.

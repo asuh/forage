@@ -93,6 +93,8 @@ Use `.main-content` to scope rules to the published article. The build maps it t
 
 The editor replaces browser margins with its block gap, centres blocks at the content width, and wraps long words. `content.css` applies the same rules to the published article. Top-level blocks get `--default-block-gap` above them and no other vertical margin, quotes lose the browser's side indent, and long words such as URLs wrap. The editor has nothing below the article, so `styles.css` adds the same gap below `.main-content` on the published page.
 
+Because Forage has a `theme.json` with layout sizes, the editor offers wide and full alignments and sizes them itself from `--content-measure` and `--wide-content-measure`. The published article has no WordPress layout container, so `styles.css` extends `.alignwide` and `.alignfull` children of `.main-content` beyond the content column with negative inline margins. `body` clips horizontal overflow so full-width blocks, which use `100vw`, don't add a horizontal scrollbar. Where scrollbars take up space, `100vw` includes the scrollbar, so these blocks lose about half its width at each edge, and other content wider than the page is clipped rather than scrollable. These rules stay out of `content.css` so they don't fight the editor's own layout.
+
 Compare the published page and editing canvas at the same content viewport width. The WordPress admin sidebar can shrink the iframe, so use the iframe width for the comparison.
 
 Forage's `rem` width resolves consistently across headings and body text. If your theme uses a `ch` measure, apply it to wrappers with the same font family and size in both views. Applying it directly to a larger editable title gives that title a wider column.

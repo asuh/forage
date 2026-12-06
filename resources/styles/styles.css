@@ -13,6 +13,19 @@ body > *:not(#wpadminbar) {
 
 .main-content {
   margin-block-end: var(--default-block-gap);
+
+  > .alignwide {
+    margin-inline: calc((100% - min(var(--wide-content-measure), 100vw)) / 2);
+  }
+
+  > .alignfull {
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+/* 100vw includes the scrollbar, so full-width blocks would scroll sideways. */
+body {
+  overflow-x: clip;
 }
 
 .post-header {
