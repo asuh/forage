@@ -12,6 +12,10 @@ The root `template-custom.php` marker is gone. Its `Template Name` header now si
 
 Existing root PHP markers continue to work. To move one, add its header to the matching Blade view and delete the PHP file.
 
+## Block Templates Disabled
+
+WordPress enables block templates for every theme with a `theme.json`, which let editors create templates from the post editor's Template panel. Forage renders Blade views, so those templates never took effect. Forage now removes `block-templates` support and the editor no longer offers to create them. Any templates created earlier remain in the database as `wp_template` posts, unused; delete them with WP-CLI if needed.
+
 ## Child Theme Views
 
 Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.

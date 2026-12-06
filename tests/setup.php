@@ -30,4 +30,11 @@ check(in_array('hello', $setup->addBodyClasses(['single', 'postid-1']), true), '
 $page['slug'] = '0';
 check(in_array('0', $setup->addBodyClasses(['single']), true), 'A "0" slug must keep its body class.');
 
+$supports = ['block-templates' => true];
+function add_theme_support(string $feature, mixed ...$args): void { $GLOBALS['supports'][$feature] = $args; }
+function remove_theme_support(string $feature): void { unset($GLOBALS['supports'][$feature]); }
+$setup->addThemeSupport();
+check(! isset($supports['block-templates']), 'Block templates must be disabled because the Blade resolver never renders them.');
+check(isset($supports['editor-styles'], $supports['title-tag']), 'Theme setup must keep its other supports.');
+
 echo "Setup regression checks passed.\n";

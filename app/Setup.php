@@ -36,6 +36,7 @@ class Setup
                 'comment-list',
                 'gallery',
                 'search-form',
+                // WordPress 7.0 ignores these; drop them once it is the minimum.
                 'script',
                 'style',
             ]
@@ -58,6 +59,12 @@ class Setup
          * @link https://developer.wordpress.org/block-editor/how-to-guides/themes/theme-support/#editor-styles
          */
         add_theme_support('editor-styles');
+
+        /**
+         * Keep the editor from offering block templates, which the Blade resolver never renders.
+         * WordPress adds this support to every theme with a theme.json.
+         */
+        remove_theme_support('block-templates');
 
         /**
          * Enable selective refresh for widgets in customizer.
