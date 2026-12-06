@@ -250,9 +250,9 @@ When both themes have a view with the same name, the child's header wins. A chil
 
 ## Browser Targets
 
-`vite.config.js` sets `build.target` to `'esnext'`, which assumes modern JavaScript support and performs minimal transpilation. CSS inherits this target, so Lightning CSS preserves modern syntax such as `light-dark()` while still minifying it. This setting does not define a specific browser support window.
+Forage uses Vite's default `build.target`, `'baseline-widely-available'`, which targets browsers that have supported a feature for at least 30 months under [Baseline](https://web.dev/baseline). CSS inherits this target, so Lightning CSS rewrites newer syntax for those browsers, such as flattening nesting. It also rewrites `light-dark()` into variables, except inside an `@supports (color: light-dark(...))` block, as in `global.css`. The rewritten values still need a `color-scheme` declaration: `light dark` follows the system preference, and `light` or `dark` fixes the scheme.
 
-To target minimum browser versions for both JavaScript and CSS, replace `build.target` with an array, for example:
+To target minimum browser versions for both JavaScript and CSS instead, set `build.target` to an array, for example:
 
 ```js
 build: {
@@ -261,18 +261,17 @@ build: {
 },
 ```
 
-Choose versions for your project's browser support policy and update them manually as needed. To give CSS a separate target while keeping JavaScript at `'esnext'`, set `build.cssTarget` to a browser-version array instead. Rebuild with `npm run build` after changing either option.
+Choose versions for your project's browser support policy and update them manually as needed. Use `'esnext'` to skip transpilation entirely, or set `build.cssTarget` to give CSS a separate target. Rebuild with `npm run build` after changing either option.
 
 See Vite's [`build.target`](https://vite.dev/config/build-options.html#build-target) and [`build.cssTarget`](https://vite.dev/config/build-options.html#build-csstarget) documentation for supported values and behavior.
 
 ## Lightning CSS
 
-Lightning CSS handles minification during `npm run build`. To use it as the full CSS transformer, add `transformer: 'lightningcss'` to `vite.config.js`:
+Lightning CSS, Vite's default CSS minifier, handles minification during `npm run build`. To use it as the full CSS transformer, add `transformer: 'lightningcss'` to `vite.config.js`:
 
 ```js
 css: {
   transformer: 'lightningcss',
-  devSourcemap: true,
 },
 ```
 

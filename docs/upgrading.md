@@ -20,6 +20,10 @@ WordPress enables block templates for every theme with a `theme.json`, which let
 
 Blocks aligned wide or full in the editor now extend past the content column on the published page too. `styles.css` adds the alignment rules and sets `overflow-x: clip` on `body`, which also hides any other content wider than the page; give such content its own `overflow-x: auto`.
 
+## Vite Build Options
+
+`vite.config.js` uses `build.rolldownOptions` and `dev.sourcemap`, Vite 8's names for the former `build.rollupOptions` and `css.devSourcemap`. It also drops `build.target: 'esnext'` and the explicit Lightning CSS minifier, so builds use Vite's defaults: the `'baseline-widely-available'` browser target and Lightning CSS minification. CSS nesting is now flattened in the build output. See [Browser Targets](development.md#browser-targets) to choose a different target.
+
 ## Child Theme Views
 
 Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.

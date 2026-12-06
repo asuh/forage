@@ -18,7 +18,7 @@ test('copied assets keep their URLs until their contents change, including rebui
   plugin.config({ build: {
     outDir: dest,
     manifest: 'manifest.json',
-    rollupOptions: { output: { assetFileNames: '[hash].[ext]' } },
+    rolldownOptions: { output: { assetFileNames: '[hash].[ext]' } },
   } });
 
   const build = () => {
@@ -30,6 +30,7 @@ test('copied assets keep their URLs until their contents change, including rebui
   };
 
   const first = build();
+  assert.match(first[source].file, /^[0-9a-f]{16}\.svg$/);
   assert.deepEqual(build(), first);
   assert.equal(fs.readFileSync(path.join(dest, first[source].file), 'utf8'), '<svg>original</svg>');
 

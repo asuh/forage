@@ -16,14 +16,12 @@ export default defineConfig(({ mode }) => {
     base: process.env.NODE_ENV === 'production' ? `./` : BASE,
 
     build: {
-      target: 'esnext',
       manifest: 'manifest.json',
       assetsDir: '.',
       assetsInlineLimit: 0,
       outDir: 'dist',
       emptyOutDir: true,
-      cssMinify: 'lightningcss',
-      rollupOptions: {
+      rolldownOptions: {
         input: [
           'resources/scripts/scripts.js',
           'resources/styles/styles.css',
@@ -60,8 +58,8 @@ export default defineConfig(({ mode }) => {
       },
     ],
 
-    css: {
-      devSourcemap: true
+    dev: {
+      sourcemap: { js: true, css: true },
     },
 
     server: {
