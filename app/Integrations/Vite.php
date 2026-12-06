@@ -2,11 +2,12 @@
 
 namespace Forage\Integrations;
 
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
 class Vite
 {
-    /**
-     * @action wp_head 1
-     */
+    #[Action('wp_head', 1)]
     public function client(): void
     {
         // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
@@ -16,9 +17,7 @@ class Vite
         );
     }
 
-    /**
-     * @action enqueue_block_editor_assets
-     */
+    #[Action('enqueue_block_editor_assets')]
     public function editorStyles(): void
     {
         wp_enqueue_script(
@@ -30,17 +29,13 @@ class Vite
         );
     }
 
-    /**
-     * @filter forage_assets_resolver_resolve_url 1
-     */
+    #[Filter('forage_assets_resolver_resolve_url', 1)]
     public function url(string $current, string $path): string
     {
         return forage()->config()->get('hmr.resources') . "/{$path}";
     }
 
-    /**
-     * @filter forage_assets_resolver_resolve_path 1
-     */
+    #[Filter('forage_assets_resolver_resolve_path', 1)]
     public function path(string $current, string $path): string
     {
         return forage()->config()->get('resources.path') . "/{$path}";

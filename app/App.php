@@ -48,7 +48,7 @@ class App
         self::$instance = $this;
 
         $this->assets = self::init(new Assets());
-        $this->comments = self::init(new Comments());
+        $this->comments = new Comments();
         $this->config = self::init(new Config());
         $this->filesystem = new Filesystem();
         $this->cache = self::init(new Cache());

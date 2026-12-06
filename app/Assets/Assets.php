@@ -3,14 +3,13 @@
 namespace Forage\Assets;
 
 use Forage\Assets\Resolver;
+use Forage\Core\Action;
 
 class Assets
 {
     use Resolver;
 
-    /**
-     * @action wp_enqueue_scripts
-     */
+    #[Action('wp_enqueue_scripts')]
     public function front(): void
     {
         $this->enqueue('styles/styles.css', ['handle' => 'style']);
@@ -21,17 +20,13 @@ class Assets
         }
     }
 
-    /**
-     * @action admin_enqueue_scripts
-     */
+    #[Action('admin_enqueue_scripts')]
     public function admin(): void
     {
         $this->enqueue('styles/admin.css', ['handle' => 'admin']);
     }
 
-    /**
-     * @action wp_head
-     */
+    #[Action('wp_head')]
     public function modulepreload(): void
     {
         if (forage()->config()->get('hmr.active')) {

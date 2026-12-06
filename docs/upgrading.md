@@ -1,5 +1,11 @@
 # Upgrading Forage
 
+## Hook Attributes Replace DocBlock Annotations
+
+Forage's classes now register hooks with PHP attributes such as `#[Action('init')]` and `#[Filter('body_class', 1)]` from `Forage\Core`. DocBlock annotations like `@action init` still work but are deprecated and trigger a notice when `WP_DEBUG` is enabled. Convert them to attributes before the next major release, which will drop annotation support and the `opcache.save_comments` requirement. See [Hook Attributes](development.md#hook-attributes).
+
+Hook names, priorities, and argument counts are unchanged, so existing `remove_action()` and `remove_filter()` calls keep working.
+
 ## Child Theme Views
 
 Blade now looks for views in an active child theme's `resources/views` directory before Forage's own. This covers layouts, partials, component views loaded with `@include`, and the comments and search form views, not just page templates. Child themes that added their `resources/views` directory with `$finder->prependLocation()` in `forage_templating_provider_init` can usually remove that code. Keep it for other directories, or if another callback also prepends a directory and the child's must still come first.

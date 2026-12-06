@@ -6,9 +6,8 @@ class Cache
 {
     /**
      * Ensure the theme cache directory exists.
-     *
-     * @action after_switch_theme
      */
+    #[Action('after_switch_theme')]
     public function ensure(): void
     {
         forage()->filesystem()->ensureDirectoryExists(
@@ -18,9 +17,8 @@ class Cache
 
     /**
      * Clear the theme cache directory when switching themes.
-     *
-     * @action switch_theme
      */
+    #[Action('switch_theme')]
     public function clear(): void
     {
         forage()->filesystem()->deleteDirectory(

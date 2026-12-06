@@ -15,7 +15,7 @@ forage/
 |   |-- Assets/             # Asset registration, resolution, and preload hints
 |   |-- Blade/              # Blade provider, resolver, directives, and runtime
 |   |-- Comments/           # Comment walker and namespaced helpers
-|   |-- Core/               # Cache, configuration, and DocBlock hooks
+|   |-- Core/               # Cache, configuration, and hook attributes
 |   |-- Editor/             # Block Editor and Classic Editor styles
 |   |-- Integrations/       # Vite, Gravatar, IndieWeb, and Contact Form 7 integrations
 |   |-- Navigation/         # Menu registration and submenu disclosure buttons
@@ -283,6 +283,34 @@ npm install --save-dev sass
 ```
 
 Imported npm dependencies do not need to be added to `vite.config.js`. Update Vite only when a dependency requires a plugin, introduces a build entry, or changes build behavior.
+
+## Hook Attributes
+
+Forage registers class methods with WordPress through PHP attributes. `\Forage\App::init()` reads them from any object and adds each hook:
+
+```php
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
+class Example
+{
+    #[Action('init')]
+    public function register(): void {}
+
+    #[Filter('the_content', 20)]
+    #[Filter('the_excerpt', 20)]
+    public function format(string $content): string
+    {
+        return $content;
+    }
+}
+
+\Forage\App::init(new Example());
+```
+
+Import each attribute class with `use`, as above. PHP ignores an attribute whose class it can't find, so the hook is silently skipped. The optional second argument sets the priority, which defaults to `10`. Forage passes as many arguments as the method declares. `#[Shortcode('tag')]` registers a shortcode.
+
+DocBlock annotations such as `@action init` still register hooks but are deprecated and trigger a notice when `WP_DEBUG` is enabled. A method with any hook attribute ignores its annotations.
 
 ## Extension Points
 

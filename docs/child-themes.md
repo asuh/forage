@@ -74,7 +74,7 @@ add_action('forage_templating_provider_init', function ($compiler, $finder) {
 
 WordPress loads the child theme's `functions.php` before Forage's, so `forage()` isn't available yet when it runs. Add hooks at the top level. Remove Forage's hooks, or call `forage()`, from a later hook such as `after_setup_theme`.
 
-Forage registers class methods as hooks through their DocBlock annotations. To remove one, pass the same object, method, and priority:
+Forage registers class methods as hooks through [PHP attributes](development.md#hook-attributes). To remove one, pass the same object, method, and priority:
 
 ```php
 add_action('after_setup_theme', function () {

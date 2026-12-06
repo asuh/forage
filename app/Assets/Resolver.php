@@ -2,13 +2,14 @@
 
 namespace Forage\Assets;
 
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
 trait Resolver
 {
     private array $manifest = [];
 
-    /**
-     * @action after_setup_theme 1
-     */
+    #[Action('after_setup_theme', 1)]
     public function load(): void
     {
         $path = forage()->config()->get('manifest.path');
@@ -29,9 +30,7 @@ trait Resolver
         }
     }
 
-    /**
-     * @filter script_loader_tag 1
-     */
+    #[Filter('script_loader_tag', 1)]
     public function module(string $tag, string $handle, string $url): string
     {
         if (

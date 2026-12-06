@@ -2,13 +2,15 @@
 
 namespace Forage\Integrations;
 
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
 class IndieWeb
 {
     /**
      * Let the theme place Syndication Links and Simple Location output itself.
-     *
-     * @action init
      */
+    #[Action('init')]
     public function removeContentFilters(): void
     {
         if (
@@ -27,9 +29,8 @@ class IndieWeb
 
     /**
      * Use Forage's comment walker over the Webmention plugin's.
-     *
-     * @filter wp_list_comments_args
      */
+    #[Filter('wp_list_comments_args')]
     public function overrideWebmentionsWalker($args): array
     {
         if (class_exists('Webmention\Comment_Walker')) {

@@ -2,15 +2,16 @@
 
 namespace Forage\Integrations;
 
+use Forage\Core\Action;
+
 class ContactForm7
 {
     private bool $assetsRequired = true;
 
     /**
      * Conditionally disable CF7 assets on pages without CF7 forms
-     *
-     * @action wp_enqueue_scripts 1
      */
+    #[Action('wp_enqueue_scripts', 1)]
     public function disableUnusedAssets(): void
     {
         if (! function_exists('wpcf7_load_js')) {
@@ -43,10 +44,9 @@ class ContactForm7
 
     /**
      * Clean up any CF7 assets enqueued after the load filters were applied
-     *
-     * @action wp_print_scripts 99
-     * @action wp_print_styles 99
      */
+    #[Action('wp_print_scripts', 99)]
+    #[Action('wp_print_styles', 99)]
     public function dequeueAssets(): void
     {
         if ($this->assetsRequired) {

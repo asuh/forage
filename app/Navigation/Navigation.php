@@ -2,14 +2,16 @@
 
 namespace Forage\Navigation;
 
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
 class Navigation
 {
     /**
      * Register navigation menus
      * @link https://developer.wordpress.org/reference/functions/register_nav_menus/
-     *
-     * @action after_setup_theme
      */
+    #[Action('after_setup_theme')]
     public function addNavMenus(): void
     {
         register_nav_menus(
@@ -22,9 +24,8 @@ class Navigation
 
     /**
      * Add disclosure buttons to primary navigation items that have submenus.
-     *
-     * @filter walker_nav_menu_start_el
      */
+    #[Filter('walker_nav_menu_start_el')]
     public function addSubmenuToggle(string $output, object $item, int $depth, ?object $args): string
     {
         $maxDepth = (int) ($args->depth ?? 0);

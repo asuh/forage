@@ -8,46 +8,51 @@ class Hooks
 
     public static function init(object $instance): object
     {
-        foreach (self::extract($instance) as $config) {
-            call_user_func(
-                $config['hook'],
-                $config['name'],
-                $config['callback'],
-                $config['priority'],
-                $config['args'],
-            );
+        foreach ((new \ReflectionObject($instance))->getMethods() as $method) {
+            $callback = [$instance, $method->getName()];
+            $args = $method->getNumberOfParameters();
+
+            foreach (self::hooks($method) as $hook) {
+                $hook->register($callback, $args);
+            }
         }
 
         return $instance;
     }
 
-    private static function extract(object $instance): array
+    /**
+     * @return Hook[]
+     */
+    private static function hooks(\ReflectionMethod $method): array
     {
-        $handlers = [];
+        $attributes = $method->getAttributes(Hook::class, \ReflectionAttribute::IS_INSTANCEOF);
 
-        $reflector = new \ReflectionObject($instance);
-
-        foreach ($reflector->getMethods() as $method) {
-            if (
-                preg_match_all(
-                    self::PATTERN,
-                    $method->getDocComment(),
-                    $matches,
-                    PREG_SET_ORDER,
-                )
-            ) {
-                foreach ($matches as $match) {
-                    $handlers[] = [
-                        'hook' => sprintf('add_%s', $match['type']),
-                        'name' => $match['name'],
-                        'callback' => [$instance, $method->getName()],
-                        'priority' => $match['priority'] ?? 10,
-                        'args' => $method->getNumberOfParameters(),
-                    ];
-                }
-            }
+        if ($attributes) {
+            return array_map(static fn ($attribute) => $attribute->newInstance(), $attributes);
         }
 
-        return $handlers;
+        if (! preg_match_all(self::PATTERN, (string) $method->getDocComment(), $matches, PREG_SET_ORDER)) {
+            return [];
+        }
+
+        return array_map(
+            static function (array $annotation) use ($method): Hook {
+                $priority = '' !== ($annotation['priority'] ?? '') ? (int) $annotation['priority'] : 10;
+                $hook = match ($annotation['type']) {
+                    'action' => new Action($annotation['name'], $priority),
+                    'filter' => new Filter($annotation['name'], $priority),
+                    'shortcode' => new Shortcode($annotation['name']),
+                };
+
+                _deprecated_function(
+                    esc_html(sprintf('@%s annotation on %s::%s()', $annotation['type'], $method->class, $method->name)),
+                    'Forage 3.1.0',
+                    esc_html(sprintf('#[\\Forage\\Core\\%s] attribute', ucfirst($annotation['type']))),
+                );
+
+                return $hook;
+            },
+            $matches,
+        );
     }
 }

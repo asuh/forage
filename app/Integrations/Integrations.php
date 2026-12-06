@@ -2,6 +2,7 @@
 
 namespace Forage\Integrations;
 
+use Forage\Core\Action;
 use Forage\Integrations\Vite;
 
 class Integrations
@@ -34,9 +35,7 @@ class Integrations
         return $this->contactForm7;
     }
 
-    /**
-     * @action after_setup_theme 2
-     */
+    #[Action('after_setup_theme', 2)]
     public function init(): void
     {
         if (forage()->config()->get('hmr.active')) {

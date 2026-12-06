@@ -2,13 +2,15 @@
 
 namespace Forage;
 
+use Forage\Core\Action;
+use Forage\Core\Filter;
+
 class Setup
 {
     /**
      * Loads default theme supports
-     *
-     * @action after_setup_theme
      */
+    #[Action('after_setup_theme')]
     public function addThemeSupport(): void
     {
         /**
@@ -83,9 +85,8 @@ class Setup
 
     /**
      * Register the theme sidebars.
-     *
-     * @action widgets_init
      */
+    #[Action('widgets_init')]
     public function register_sidebars(): void
     {
         $config = [
@@ -112,11 +113,11 @@ class Setup
 
     /**
      * Adds custom classes to the array of post classes.
-     * @filter post_class
      *
      * @param array $classes Classes for the body element.
      * @return array
      */
+    #[Filter('post_class')]
     public function postClasses($classes): array
     {
         $classes = array_diff($classes, ['hentry']);
@@ -135,9 +136,8 @@ class Setup
 
     /**
      * Add <body> classes
-     *
-     * @filter body_class
      */
+    #[Filter('body_class')]
     public function addBodyClasses(array $classes): array
     {
         /** Clean up class names for custom templates */
