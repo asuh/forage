@@ -81,7 +81,7 @@ Forage separates WordPress administration chrome, authored editor content, and e
 * `resources/styles/tokens.css`: source for shared layout widths, presets, and mapped block defaults
 * `theme.json`: WordPress settings and synced design values
 
-The block editor canvas may use an iframe. CSS loaded in `admin.css` remains in the parent administration document and does not cross into that canvas. Use `editor.css` for authored content presentation.
+Since WordPress 7.1, the post editor canvas is always an iframe, including in classic themes. WordPress 7.0 iframes it when every block inserted in the post uses Block API version 3 or higher, and 6.8 and 6.9 when every registered block does. CSS loaded in `admin.css` remains in the parent administration document and does not cross into that canvas. Use `editor.css` for authored content presentation.
 
 Enable inspector controls in `theme.json` and define their preset values in `tokens.css`.
 

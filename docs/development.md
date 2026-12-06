@@ -73,7 +73,7 @@ Generated dependency lock files should be committed whenever dependencies change
 
 ## Node Version Managers
 
-Forage supports both [nvm](https://github.com/nvm-sh/nvm) on macOS/Linux and [mise](https://mise.jdx.dev/installing-mise.html) on Windows, macOS, and Linux. Choose the manager you prefer, or install a compatible Node runtime directly. `.nvmrc` and `mise.toml` both select Node 24.22.1; keep these pins synchronized when updating the project runtime. The supported version range remains in `package.json` under `engines.node`.
+Forage supports both [nvm](https://github.com/nvm-sh/nvm) on macOS/Linux and [mise](https://mise.jdx.dev/installing-mise.html) on Windows, macOS, and Linux. Choose the manager you prefer, or install a compatible Node runtime directly. `.nvmrc` and `mise.toml` both select Node 24.22.3; keep these pins synchronized when updating the project runtime. The supported version range remains in `package.json` under `engines.node`.
 
 With nvm, run these commands from the theme directory:
 
