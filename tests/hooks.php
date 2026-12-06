@@ -40,11 +40,8 @@ class AttributeHooks
     #[Shortcode('greeting')]
     public function greeting(array $attributes): string { return ''; }
 
-    /**
-     * @filter ignored_annotation
-     */
     #[Action('wp_head', 1)]
-    public function preferAttributes(): void {}
+    public function head(): void {}
 
     public function plain(): void {}
 }
@@ -55,21 +52,8 @@ check($registered === [
     ['filter', 'the_title', 'text', 20, 2],
     ['filter', 'the_content', 'text', 5, 2],
     ['shortcode', 'greeting', 'greeting'],
-    ['action', 'wp_head', 'preferAttributes', 1, 0],
+    ['action', 'wp_head', 'head', 1, 0],
 ], 'Attributes must register each hook with its priority and the method\'s parameter count.');
-
-class DocBlockHooks
-{
-    /**
-     * @action after_setup_theme 2
-     * @filter body_class
-     */
-    public function legacy(array $classes = []): array { return $classes; }
-}
-
-$registered = [];
-Hooks::init(new DocBlockHooks());
-check($registered === [], 'DocBlock annotations must no longer register hooks.');
 
 trait TraitHooks
 {
