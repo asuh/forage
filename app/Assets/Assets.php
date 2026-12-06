@@ -12,8 +12,8 @@ class Assets
     #[Action('wp_enqueue_scripts')]
     public function front(): void
     {
-        $this->enqueue('styles/styles.css', ['handle' => 'style']);
-        $this->enqueue('scripts/scripts.js', ['handle' => 'script']);
+        $this->enqueue('styles/styles.css', ['handle' => 'forage-styles']);
+        $this->enqueue('scripts/scripts.js', ['handle' => 'forage-scripts']);
 
         if (is_singular() && comments_open() && get_option('thread_comments')) {
             wp_enqueue_script('comment-reply');
@@ -23,7 +23,7 @@ class Assets
     #[Action('admin_enqueue_scripts')]
     public function admin(): void
     {
-        $this->enqueue('styles/admin.css', ['handle' => 'admin']);
+        $this->enqueue('styles/admin.css', ['handle' => 'forage-admin']);
     }
 
     #[Action('wp_head')]

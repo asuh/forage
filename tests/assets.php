@@ -148,6 +148,12 @@ $property->setValue($assets, $manifest);
 check(count($assets->dependencies('scripts/scripts.js')['styles']) === 3, 'Circular imports must terminate and deduplicate CSS.');
 check(count($assets->imports('scripts/scripts.js')) === 3, 'Circular module imports must terminate.');
 
+function is_singular(): bool { return false; }
+$scripts = [];
+$styles = [];
+$assets->front();
+check(isset($styles['forage-styles'], $scripts['forage-scripts']), 'Front-end assets must use prefixed handles.');
+
 $settings['hmr.active'] = true;
 $assets->enqueue('scripts/scripts.js', ['handle' => 'dev']);
 check($scripts['dev']['version'] === '1.0', 'HMR must retain development versioning.');

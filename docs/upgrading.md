@@ -1,5 +1,17 @@
 # Upgrading Forage
 
+## Asset Handles Renamed
+
+Forage's asset handles now carry a `forage-` prefix, so they can't collide with plugins that use the same generic names. Update any code that depends on, dequeues, or adds inline code to the old handles:
+
+| Before | After |
+| --- | --- |
+| `style` | `forage-styles` |
+| `script` | `forage-scripts` |
+| `admin` | `forage-admin` |
+
+The tags' `id` attributes change to match, such as `forage-styles-css` and `forage-scripts-js`.
+
 ## DocBlock Hook Annotations Removed
 
 Forage no longer reads `@action`, `@filter`, or `@shortcode` annotations, which 3.1.0 deprecated. Methods that still use them silently stop running. Convert each one to an attribute, such as `#[Action('init')]`, before upgrading; see [Hook Attributes](development.md#hook-attributes). Forage also no longer needs `opcache.save_comments`.

@@ -93,7 +93,7 @@ Forage's Vite build and `forage()->assets()` cover Forage's own assets only. Enq
 add_action('wp_enqueue_scripts', function () {
     $version = wp_get_theme()->get('Version');
 
-    wp_enqueue_style('forage-child', get_stylesheet_uri(), ['style'], $version);
+    wp_enqueue_style('forage-child', get_stylesheet_uri(), ['forage-styles'], $version);
     wp_enqueue_script(
         'forage-child',
         get_stylesheet_directory_uri() . '/scripts.js',
@@ -104,7 +104,7 @@ add_action('wp_enqueue_scripts', function () {
 });
 ```
 
-Forage's stylesheet handle is `style` and its script handle is `script`. A child theme that wants its own bundler manages that build itself.
+Forage's stylesheet handle is `forage-styles` and its script handle is `forage-scripts`. The admin stylesheet is `forage-admin`. A child theme that wants its own bundler manages that build itself.
 
 ## theme.json
 
