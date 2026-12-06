@@ -14,9 +14,9 @@ The tags' `id` attributes change to match, such as `forage-styles-css` and `fora
 
 ## Hook Attributes
 
-Forage's classes register hooks with PHP attributes such as `#[Action('init')]` and `#[Filter('body_class', 1)]` from `Forage\Core`. See [Hook Attributes](development.md#hook-attributes).
+Forage registers hooks only from PHP attributes such as `#[Action('init')]` and `#[Filter('body_class', 1)]` from `Forage\Core`. `\Forage\App::init()` hooks a method only when it carries `#[Action]`, `#[Filter]`, or `#[Shortcode]`, and reports nothing for a method without one. Before upgrading, give every method that should run on a hook an attribute with the same hook name and priority. See [Hook Attributes](development.md#hook-attributes).
 
-Hook names, priorities, and argument counts are unchanged, so existing `remove_action()` and `remove_filter()` calls keep working.
+Forage's own hooks keep their names, priorities, and argument counts, so existing `remove_action()` and `remove_filter()` calls keep working.
 
 ## Page Templates From Blade Headers
 

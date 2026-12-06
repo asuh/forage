@@ -108,7 +108,7 @@ $property->setValue($assets, $manifest);
 
 $assets->enqueue('scripts/scripts.js', ['handle' => 'app', 'deps' => ['existing-script']]);
 $assets->enqueue('scripts/blocks.js', ['handle' => 'blocks']);
-$assets->enqueue('styles/styles.css', ['handle' => 'style']);
+$assets->enqueue('styles/styles.css', ['handle' => 'forage-styles']);
 
 check($scripts['app']['deps'] === ['existing-script'], 'CSS must not become a script dependency.');
 check(count($scripts) === 2, 'ESM imports must not be enqueued as additional script entries.');
@@ -152,7 +152,8 @@ function is_singular(): bool { return false; }
 $scripts = [];
 $styles = [];
 $assets->front();
-check(isset($styles['forage-styles'], $scripts['forage-scripts']), 'Front-end assets must use prefixed handles.');
+$assets->admin();
+check(isset($styles['forage-styles'], $styles['forage-admin'], $scripts['forage-scripts']), 'Theme assets must use prefixed handles.');
 
 $settings['hmr.active'] = true;
 $assets->enqueue('scripts/scripts.js', ['handle' => 'dev']);
