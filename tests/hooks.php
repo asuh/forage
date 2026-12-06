@@ -8,7 +8,6 @@ use Forage\Core\Hooks;
 use Forage\Core\Shortcode;
 
 $registered = [];
-$deprecations = [];
 
 function add_action(string $name, $callback, int $priority = 10, int $args = 1): void
 {
@@ -22,11 +21,6 @@ function add_shortcode(string $tag, $callback): void
 {
     $GLOBALS['registered'][] = ['shortcode', $tag, $callback[1]];
 }
-function _deprecated_function(string $function, string $version, string $replacement): void
-{
-    $GLOBALS['deprecations'][] = [$function, $version, $replacement];
-}
-function esc_html(string $text): string { return htmlspecialchars($text, ENT_QUOTES); }
 function check(bool $condition, string $message): void
 {
     if (! $condition) {
@@ -63,7 +57,6 @@ check($registered === [
     ['shortcode', 'greeting', 'greeting'],
     ['action', 'wp_head', 'preferAttributes', 1, 0],
 ], 'Attributes must register each hook with its priority and the method\'s parameter count.');
-check($deprecations === [], 'Attributes must not report deprecations, even beside a DocBlock annotation.');
 
 class DocBlockHooks
 {
@@ -76,11 +69,7 @@ class DocBlockHooks
 
 $registered = [];
 Hooks::init(new DocBlockHooks());
-check($registered === [
-    ['action', 'after_setup_theme', 'legacy', 2, 1],
-    ['filter', 'body_class', 'legacy', 10, 1],
-], 'DocBlock annotations must keep registering hooks.');
-check(count($deprecations) === 2 && str_contains($deprecations[0][0], 'DocBlockHooks::legacy()') && str_contains($deprecations[0][2], 'Action'), 'DocBlock annotations must report a deprecation naming the replacement attribute.');
+check($registered === [], 'DocBlock annotations must no longer register hooks.');
 
 trait TraitHooks
 {
@@ -92,18 +81,15 @@ class UsesTraitHooks
 {
     use TraitHooks;
 
-    /**
-     * @action admin_init
-     */
+    #[Action('admin_init')]
     protected function restricted(): void {}
 }
 
 $registered = [];
-$deprecations = [];
 Hooks::init(new UsesTraitHooks());
 check($registered === [
     ['action', 'admin_init', 'restricted', 10, 0],
     ['action', 'after_setup_theme', 'load', 1, 0],
-], 'Trait attributes must register, and non-public annotated methods must not fail during registration.');
+], 'Trait attributes must register, and non-public methods must not fail during registration.');
 
 echo "Hook regression checks passed.\n";

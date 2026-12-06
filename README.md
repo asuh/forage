@@ -27,8 +27,6 @@ Forage is a classic WordPress starter theme adapted from [Vilare](https://github
 * [Composer](https://getcomposer.org/download/)
 * [Node.js](https://nodejs.org/) 24.22.3+ within the 24.x LTS branch (`^24.22.3`)
 
-If PHP OPcache is enabled, `opcache.save_comments` must also be enabled while Forage still accepts deprecated DocBlock hook annotations.
-
 Use the latest patched release in either supported PHP branch. Composer resolves dependencies against PHP 8.4.27 to preserve that minimum; this platform setting does not upgrade the installed PHP runtime. Run `composer check-platform-reqs --lock` against the deployment runtime to check its actual compatibility. WordPress's `Requires PHP` header records the lowest supported version; Composer enforces the branch-specific requirements.
 
 Both `.nvmrc` and `mise.toml` select Node 24.22.3. Use nvm on macOS/Linux or mise on Windows, macOS, or Linux:

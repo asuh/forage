@@ -320,8 +320,6 @@ class Example
 
 Import each attribute class with `use`, as above. PHP ignores an attribute whose class it can't find, so the hook is silently skipped. The optional second argument sets the priority, which defaults to `10`. Forage passes as many arguments as the method declares. `#[Shortcode('tag')]` registers a shortcode.
 
-DocBlock annotations such as `@action init` still register hooks but are deprecated and trigger a notice when `WP_DEBUG` is enabled. A method with any hook attribute ignores its annotations.
-
 ## Extension Points
 
 Forage exposes a small set of WordPress hooks for project-specific behavior:

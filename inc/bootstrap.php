@@ -8,15 +8,6 @@ if (! file_exists($composer)) {
     );
 }
 
-if (
-    function_exists('opcache_get_status') &&
-    empty(ini_get('opcache.save_comments'))
-) {
-    wp_die(
-        'The <code>opcache.save_comments</code> option must be enabled on the server.',
-    );
-}
-
 require $composer;
 
 if (! function_exists('forage')) {

@@ -1,5 +1,9 @@
 # Upgrading Forage
 
+## DocBlock Hook Annotations Removed
+
+Forage no longer reads `@action`, `@filter`, or `@shortcode` annotations, which 3.1.0 deprecated. Methods that still use them silently stop running. Convert each one to an attribute, such as `#[Action('init')]`, before upgrading; see [Hook Attributes](development.md#hook-attributes). Forage also no longer needs `opcache.save_comments`.
+
 ## Hook Attributes Replace DocBlock Annotations
 
 Forage's classes now register hooks with PHP attributes such as `#[Action('init')]` and `#[Filter('body_class', 1)]` from `Forage\Core`. DocBlock annotations like `@action init` still work but are deprecated and trigger a notice when `WP_DEBUG` is enabled. Convert them to attributes before the next major release, which will drop annotation support and the `opcache.save_comments` requirement. See [Hook Attributes](development.md#hook-attributes).
